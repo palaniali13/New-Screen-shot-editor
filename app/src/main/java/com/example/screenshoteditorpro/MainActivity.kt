@@ -26,6 +26,7 @@ import android.provider.MediaStore
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.PickVisualMediaRequest
@@ -382,6 +383,35 @@ fun EditorApp() {
             } catch (e: Exception) {
                 Toast.makeText(context, "Select a valid .ttf or .otf file", Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    // --- SYSTEM BACK BUTTON HANDLING ---
+    // Step 1: close the text edit panel if it is open.
+    // Step 2: return from the editor to the home screen.
+    // On the home screen BackHandler is disabled, so the system default
+    // (exit the app) takes over.
+    fun closeEditorToHome() {
+        imageBitmap = null
+        originalBitmap = null
+        ocrElements = emptyList()
+        selectedElement = null
+        undoStack = emptyList()
+        redoStack = emptyList()
+        isRemoveMode = false
+        compareOriginal = false
+        zoomLevel = 1f
+        currentMode = MainToolMode.OCR
+        statusText = "Choose a screenshot to start."
+    }
+
+    BackHandler(enabled = imageBitmap != null) {
+        if (selectedElement != null) {
+            selectedElement = null
+            zoomLevel = 1f
+            statusText = "Cancelled."
+        } else {
+            closeEditorToHome()
         }
     }
 
